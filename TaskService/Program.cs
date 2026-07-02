@@ -4,12 +4,8 @@ using TaskService.Data;
 using TaskService.Repositories;
 using TaskService.Services;
 
-
 var builder = WebApplication.CreateBuilder(args);
-
-
 builder.Services.AddControllers();
-
 
 builder.Services.AddMassTransit(x =>
 {
@@ -22,8 +18,6 @@ builder.Services.AddMassTransit(x =>
         });
     });
 });
-
-
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -41,6 +35,11 @@ builder.Services.AddScoped<ITaskService, TaskServiceManager>();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
 
 if (app.Environment.IsDevelopment())
 {
